@@ -1,4 +1,5 @@
 import moment from "moment";
+import { SaveButton } from "../Wishlist";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -10,7 +11,6 @@ import {
 } from "../redux/Actions/ProductActions";
 import { PRODUCT_CREATE_REVIEW_RESET } from "../redux/Constants/ProductConstants";
 import Header from "./../components/Header";
-import Taskbar from "./../components/Taskbar";
 import Message from "./../components/LoadingError/Error";
 import Toast from "./../components/LoadingError/Toast";
 import { toast } from "react-toastify";
@@ -67,44 +67,40 @@ const SingleProduct = ({ history, match }) => {
     );
   };
 
-  console.log(product.reviews);
-
   return (
     <>
       <Toast />
       <Header />
-      <Taskbar />
-      <div className="container single-product">
+      <main id="shop-main" tabIndex={-1} className="store-wrap shop-content single-product store-device">
+        <nav className="shop-breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/products">Devices</Link>
+          {!loading && !error && product.name && <><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span></>}
+        </nav>
         {loading ? (
           <Loading />
         ) : error ? (
           <Message variant="alert-danger">{error}</Message>
         ) : (
           <>
-            <div className="row">
-              <div className="col-md-6">
+            <div className="store-device-layout">
+              <div>
                 <div className="single-image" style={{ width: "100%" }}>
-                  <img src={product.image?.url} alt={product.name} />
+                  <img src={product.image?.url || (typeof product.image === "string" ? product.image : "/images/not-found.png")} alt={product.name} />
                 </div>
               </div>
-              <div className="col-md-6">
+              <div>
                 <div className="product-dtl">
                   <div className="product-info">
-                    <div className="product-name">{product.name}</div>
+                    <div className="shop-product-title"><h1 className="product-name">{product.name}</h1><SaveButton id={product._id} /></div>
                   </div>
-                  <p
-                    style={{
-                      textAlign: "justify",
-                      textJustify: "inter-word",
-                    }}
-                  >
+                  <p className="shop-product-description">
                     {product.description}
                   </p>
 
-                  <div className="product-count col-lg-7 ">
-                    <div className="flex-box d-flex justify-content-between align-items-center">
-                      <h6>Price</h6>
-                      <span>${product.price}</span>
+                  <div className="product-count">
+                    <div className="shop-detail-price flex-box d-flex justify-content-between align-items-center">
+                      <span>Price</span>
+                      <strong>${product.price}</strong>
                     </div>
                     <div className="flex-box d-flex justify-content-between align-items-center">
                       <h6>Status</h6>
@@ -124,8 +120,8 @@ const SingleProduct = ({ history, match }) => {
                     {product.countInStock > 0 ? (
                       <>
                         <div className="flex-box d-flex justify-content-between align-items-center">
-                          <h6>Quantity</h6>
-                          <select
+                          <label htmlFor="product-qty">Quantity</label>
+                          <select id="product-qty"
                             value={qty}
                             onChange={(e) => setQty(e.target.value)}
                           >
@@ -140,7 +136,7 @@ const SingleProduct = ({ history, match }) => {
                         </div>
                         <button
                           onClick={AddToCartHandle}
-                          className="round-black-btn"
+                          className="shop-button shop-buy-button"
                         >
                           Add To Cart
                         </button>
@@ -152,9 +148,9 @@ const SingleProduct = ({ history, match }) => {
             </div>
 
             {/* RATING */}
-            <div className="row my-5">
-              <div className="col-md-6">
-                <h6 className="mb-3">REVIEWS</h6>
+            <div className="store-device-reviews">
+              <div>
+                <h2 className="mb-3 shop-section-title">Reviews</h2>
                 {product.reviews.length === 0 && (
                   <Message variant={"alert-info mt-3"}>No Reviews</Message>
                 )}
@@ -172,8 +168,8 @@ const SingleProduct = ({ history, match }) => {
                   </div>
                 ))}
               </div>
-              <div className="col-md-6">
-                <h6>WRITE A CUSTOMER REVIEW</h6>
+              <div>
+                <h2 className="shop-section-title">Write a review</h2>
                 <div className="my-4">
                   {loadingCreateReview && <Loading />}
                   {errorCreateReview && (
@@ -185,8 +181,8 @@ const SingleProduct = ({ history, match }) => {
                 {userInfo ? (
                   <form onSubmit={submitHandler}>
                     <div className="my-4">
-                      <strong>Rating</strong>
-                      <select
+                      <label htmlFor="review-rating">Rating</label>
+                      <select id="review-rating"
                         value={rating}
                         onChange={(e) => setRating(e.target.value)}
                         className="col-12 bg-light p-3 mt-2 border-0 rounded"
@@ -200,9 +196,9 @@ const SingleProduct = ({ history, match }) => {
                       </select>
                     </div>
                     <div className="my-4">
-                      <strong>Comment</strong>
-                      <textarea
-                        row="3"
+                      <label htmlFor="review-comment">Comment</label>
+                      <textarea id="review-comment"
+                        rows="3"
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
                         className="col-12 bg-light p-3 mt-2 border-0 rounded"
@@ -211,7 +207,7 @@ const SingleProduct = ({ history, match }) => {
                     <div className="my-3">
                       <button
                         disabled={loadingCreateReview}
-                        className="col-12 bg-black border-0 p-3 rounded text-white"
+                        className="shop-button"
                       >
                         SUBMIT
                       </button>
@@ -232,7 +228,7 @@ const SingleProduct = ({ history, match }) => {
             </div>
           </>
         )}
-      </div>
+      </main>
     </>
   );
 };

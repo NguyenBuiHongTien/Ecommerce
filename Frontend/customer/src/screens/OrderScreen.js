@@ -8,13 +8,16 @@ import { getOrderDetails, payOrder } from "../redux/Actions/OrderActions";
 import {
   ORDER_PAY_RESET
 } from "../redux/Constants/OrderConstants";
+import StoreIntro from "../components/StoreIntro";
 import Header from "./../components/Header";
 import Message from "./../components/LoadingError/Error";
 import Loading from "./../components/LoadingError/Loading";
 
 const OrderScreen = ({ match }) => {
   window.scrollTo(0, 0);
-  const [sdkReady, setSdkReady] = useState(false);
+  const [paypalConfig, setPaypalConfig] = useState({});
+  const [paymentError, setPaymentError] = useState("");
+  const [capturedPayment, setCapturedPayment] = useState(null);
 
   const orderId = match.params.id;
   const dispatch = useDispatch();
@@ -23,52 +26,51 @@ const OrderScreen = ({ match }) => {
   const { order, loading, error } = orderDetails;
 
   const orderPay = useSelector((state) => state.orderPay);
-  const { loading: loadingPay, success: successPay } = orderPay;
+  const { loading: loadingPay, success: successPay, error: payError } = orderPay;
 
-  if (!loading) {
-    // Calculater
-    const addDecimals = (num) => {
-      return (Math.round(num * 100) / 100).toFixed(2);
-    };
-
-    order.itemsPrice = addDecimals(
-      order.orderItems.reduce((acc, item) => acc + item.price * item.qty, 0)
-    );
-  }
+  const itemsPrice = order?.orderItems.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(2);
 
   useEffect(() => {
-    const addPayPalScript = async () => {
-      const { data: clientId } = await axios.get(`${process.env.REACT_APP_API_URL}/api/config/paypal`);
-      const script = document.createElement("script");
-      script.type = "text/javascript";
-      script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}`;
-      script.async = true;
-      script.onload = () => {
-        setSdkReady(true);
-      };
-      document.body.appendChild(script);
-    };
+    dispatch({ type: ORDER_PAY_RESET });
+    dispatch(getOrderDetails(orderId));
+  }, [dispatch, orderId]);
 
-    if (!order || successPay) {
-      dispatch({ type: ORDER_PAY_RESET });
+  useEffect(() => {
+    if (successPay) {
       dispatch(getOrderDetails(orderId));
-    } else if (!order.isPaid) {
-      if (!window.paypal) {
-        addPayPalScript();
-      } else {
-        setSdkReady(true);
-      }
+      dispatch({ type: ORDER_PAY_RESET });
     }
-  }, [dispatch, orderId, successPay, order]);
+  }, [dispatch, orderId, successPay]);
 
-  const successPaymentHandler = (paymentResult) => {
-    dispatch(payOrder(orderId, paymentResult));
+  useEffect(() => {
+    if (order?.paymentMethod !== "Paypal" || order.isPaid) return;
+    const controller = new AbortController();
+    axios.get((process.env.REACT_APP_API_URL || "") + "/api/config/paypal", { signal: controller.signal })
+      .then(({ data }) => setPaypalConfig(data))
+      .catch(() => {
+        if (!controller.signal.aborted) setPaymentError("Could not load PayPal settings.");
+      });
+    return () => controller.abort();
+  }, [order]);
+
+  const createPayPalOrder = (_data, actions) => actions.order.create({
+    purchase_units: [{
+      custom_id: orderId,
+      amount: { currency_code: "USD", value: order.totalPrice.toFixed(2) },
+    }],
+  });
+
+  const approvePayPalOrder = async (data, actions) => {
+    await actions.order.capture();
+    setCapturedPayment({ orderId, id: data.orderID });
+    dispatch(payOrder(orderId, { id: data.orderID }));
   };
   return (
     <>
       <Header />
-      <div className="container">
-        {loading ? (
+      <main id="shop-main" tabIndex={-1} className="store-wrap shop-content store-order">
+        <StoreIntro label="Your order" title="Order details" />
+        {loading || (!error && order?._id !== orderId) ? (
           <Loading />
         ) : error ? (
           <Message variant="alert-danger">{error}</Message>
@@ -193,13 +195,13 @@ const OrderScreen = ({ match }) => {
               </div>
               {/* total */}
               <div className="col-lg-3 d-flex align-items-end flex-column mt-5 subtotal-order">
-                <table className="table table-bordered">
+                <table className="table" aria-label="Order costs">
                   <tbody>
                     <tr>
                       <td>
                         <strong>Products</strong>
                       </td>
-                      <td>${order.itemsPrice}</td>
+                      <td>${itemsPrice}</td>
                     </tr>
                     <tr>
                       <td>
@@ -224,21 +226,30 @@ const OrderScreen = ({ match }) => {
                 {!order.isPaid && (
                   <div className="col-12">
                     {loadingPay && <Loading />}
-                    {!sdkReady ? (
-                      <Loading />
-                    ) : (
+                    {(payError || paymentError) && <Message variant="alert-danger">{payError || paymentError}</Message>}
+                    {order.paymentMethod === "Demo" ? (
+                      <button type="button" disabled={loadingPay} onClick={() => dispatch(payOrder(orderId, {}))}>
+                        Simulate payment
+                      </button>
+                    ) : capturedPayment?.orderId === orderId ? (
+                      <button type="button" disabled={loadingPay} onClick={() => dispatch(payOrder(orderId, { id: capturedPayment.id }))}>
+                        Retry payment verification
+                      </button>
+                    ) : paypalConfig.clientId ? (
                       <PayPalButton
-                        amount={order.totalPrice}
-                        onSuccess={successPaymentHandler}
+                        options={{ clientId: paypalConfig.clientId, currency: "USD" }}
+                        createOrder={createPayPalOrder}
+                        onApprove={approvePayPalOrder}
+                        onError={() => setPaymentError("PayPal could not complete the payment.")}
                       />
-                    )}
+                    ) : <p>PayPal is unavailable.</p>}
                   </div>
                 )}
               </div>
             </div>
           </>
         )}
-      </div>
+      </main>
     </>
   );
 };

@@ -15,7 +15,8 @@ const protect = asyncHandler(async (req, res, next) => {
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
             req.user = await User.findById(decoded.id).select("-password");
-            next();
+            if (!req.user) throw new Error("User no longer exists");
+            return next();
         } catch (error) {
             console.error(error);
             res.status(401);

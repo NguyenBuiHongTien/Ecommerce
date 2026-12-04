@@ -7,7 +7,7 @@ const ProductScreen = () => {
   return (
     <>
       <Sidebar />
-      <main className="main-wrap">
+      <main id="admin-main" tabIndex={-1} className="main-wrap">
         <Header />
         <MainProducts />
       </main>

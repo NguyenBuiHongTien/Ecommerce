@@ -1,308 +1,345 @@
-<h1 align="center">Ecommerce System (MERN)</h1>
+<h1 align="center">PhoneShop — Ecommerce System (MERN)</h1>
 
 <p align="center">
-  Hệ thống bán hàng online với kiến trúc tách lớp Backend API + 2 Frontend (Customer/Admin),<br/>
-  hỗ trợ JWT auth, quản lý đơn hàng và triển khai bằng Docker Compose.
+  A phone store with separate Customer and Admin applications, a shared REST API,<br/>
+  and a local Docker Compose demo with simulated payments.
 </p>
 
 <p align="center">
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-16+-339933?logo=node.js&logoColor=white">
-  <img alt="Express" src="https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white">
-  <img alt="React" src="https://img.shields.io/badge/React-17.x-61DAFB?logo=react&logoColor=000">
-  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white">
-  <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
-  <img alt="License" src="https://img.shields.io/badge/License-Educational-blue">
+  <img alt="Node.js 22" src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&amp;logoColor=white">
+  <img alt="Express 4" src="https://img.shields.io/badge/Express-4.x-000000?logo=express&amp;logoColor=white">
+  <img alt="React 17" src="https://img.shields.io/badge/React-17.x-61DAFB?logo=react&amp;logoColor=000">
+  <img alt="MongoDB 7" src="https://img.shields.io/badge/MongoDB-7-47A248?logo=mongodb&amp;logoColor=white">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&amp;logoColor=white">
 </p>
 
 ---
 
-## Tổng quan
+## Overview
 
-Hệ thống gồm:
-- **Backend**: Node.js + Express + MongoDB, cung cấp REST API cho users, products, categories, orders, upload.
-- **Frontend Customer**: React + Redux, trải nghiệm mua hàng (đăng ký/đăng nhập, giỏ hàng, đặt hàng, thanh toán).
-- **Frontend Admin**: React + Redux, quản trị danh mục, sản phẩm, người dùng, đơn hàng.
-- **Triển khai**: Docker Compose để chạy đồng thời customer, admin, backend và nginx reverse proxy.
+PhoneShop consists of three applications:
 
-Vai trò hỗ trợ:
-- `admin`
-- `customer`
+- **Customer frontend** — The storefront, product comparison, checkout, account, Community, and Support.
+- **Admin frontend** — The dashboard, product and category management, customer list, order fulfillment, and Help Desk.
+- **Backend** — An Express REST API backed by MongoDB. JWT authentication identifies users, and route middleware enforces ownership and administrator access.
 
 ---
 
-## Tính năng chính
+## Key Features
 
-- Xác thực JWT cho API và phân quyền `admin`.
-- Đăng ký, đăng nhập, cập nhật hồ sơ người dùng.
-- Đăng nhập Google OAuth (endpoint có sẵn).
-- Quản lý sản phẩm, danh mục (CRUD cho admin).
-- Đánh giá sản phẩm (review) cho người dùng đã đăng nhập.
-- Quản lý đơn hàng: tạo đơn, xem đơn, cập nhật trạng thái thanh toán/giao hàng.
-- Tích hợp PayPal client ID endpoint.
-- Upload hình ảnh sản phẩm lên Cloudinary (admin).
+- **Shopping** — Search, filter, and sort phones, compare up to three devices, save favorites, and leave product reviews after signing in. Search and filtering run in the storefront after it loads the catalog.
+- **Checkout and fulfillment** — The API calculates prices, tax, and shipping and checks stock before creating an order. On payment, a MongoDB transaction records the result and decrements inventory together. Repeated payment requests for an already-paid order leave inventory unchanged.
+- **Admin analytics** — View paid order value, weekly order counts, order status, and low-stock products. A four-week moving average estimates order count and paid order value for the current week. Forecasts require eight completed weeks of history with activity in at least four. The dashboard shows historical forecast error alongside the estimate.
+- **Community and Support** — Browse public discussions and guides, submit private support tickets, and optionally link an order from your account. Administrators moderate discussions and respond to tickets in Help Desk.
+- **Optional integrations** — Google sign-in, PayPal capture verification, and Cloudinary product image uploads.
 
 ---
 
-## Công nghệ sử dụng
+## Interface Demo
+
+### Customer Storefront
+
+#### Storefront Homepage
+
+<p align="center">
+  <img src="images/landing_page.png" alt="PhoneShop homepage with the featured hero and links to shopping, account, and support" width="760">
+</p>
+
+#### Phone Catalog
+
+<p align="center">
+  <img src="images/phone_page.png" alt="Phone catalog with search, filters, and product cards" width="760">
+</p>
+
+#### Product Details
+
+<p align="center">
+  <img src="images/phone_detail_page.png" alt="Phone product detail with pricing, stock, quantity, and purchase action" width="760">
+</p>
+
+#### Shopping Cart
+
+<p align="center">
+  <img src="images/user_card_page.png" alt="Shopping cart with quantities and an order summary" width="760">
+</p>
+
+#### Customer Sign-In
+
+<p align="center">
+  <img src="images/login_page.png" alt="PhoneShop customer sign-in screen" width="760">
+</p>
+
+### Community and Support
+
+#### Community
+
+<p align="center">
+  <img src="images/community_page.png" alt="Community discussion list with topic and search filters" width="760">
+</p>
+
+#### Community Article
+
+<p align="center">
+  <img src="images/community_detail_page.png" alt="Illustrated article on the PhoneShop Community" width="760">
+</p>
+
+#### Support Center
+
+<p align="center">
+  <img src="images/support_page.png" alt="Customer Support page with quick answers and contact options" width="760">
+</p>
+
+### Admin Dashboard
+
+#### Admin Sign-In
+
+<p align="center">
+  <img src="images/admin_page.png" alt="PhoneShop administrator sign-in screen" width="760">
+</p>
+
+#### Dashboard Overview
+
+<p align="center">
+  <img src="images/admin_overview.png" alt="Admin dashboard with order metrics, weekly forecasts, and status charts" width="760">
+</p>
+
+- [Customer storefront](http://localhost:3000/) — Open the catalog, comparison view, wishlist, cart, or account from the homepage.
+- [Community](http://localhost:3000/community) and [Support](http://localhost:3000/support) — Browse public content and access private help after signing in.
+- [Admin dashboard](http://localhost:4000/) and [Help Desk](http://localhost:4000/help-desk) — Sign in with the demo administrator account to view analytics, moderation, and support.
+
+---
+
+## Technology Stack
 
 ### Backend
-- Node.js, Express
-- MongoDB, Mongoose
-- JWT, bcryptjs
-- express-async-handler, cors, express-fileupload
-- Passport Google OAuth 2.0
-- Cloudinary upload
 
-### Frontend (Customer + Admin)
-- React (Create React App)
-- Redux, Redux Thunk
-- react-router-dom
-- axios
-- react-toastify
+- Node.js 22, Express 4, and JavaScript ES modules
+- MongoDB 7 in Docker, Mongoose, and replica-set transactions
+- JWT, bcryptjs, Google credential verification, PayPal, and Cloudinary
 
-### DevOps
-- Docker, Docker Compose
-- Nginx reverse proxy
+### Frontend
+
+- React 17, Create React App, and React Router DOM 5
+- Redux, Redux Thunk, Axios, and React Toastify
+
+### Infrastructure
+
+- Docker Compose for the local demo
+- Nginx for static frontend hosting, API proxying, and SPA routing
 
 ---
 
-## Cấu trúc thư mục
+## Directory Structure
 
 ```text
 Ecommerce/
-├─ server/
-│  ├─ config/                 # MongoDB, Passport config
-│  ├─ Middleware/             # Auth middleware, error handler
-│  ├─ Models/                 # Mongoose models
-│  ├─ Routes/                 # API routes
-│  ├─ data/                   # Dữ liệu seed mẫu
-│  ├─ utils/                  # Helper (JWT token)
-│  ├─ DataImport.js           # API import seed users/products
-│  ├─ server.js               # Entry point backend
-│  └─ dockerfile
-├─ Frontend/
-│  ├─ customer/               # React app cho khách hàng
-│  └─ admin/                  # React app cho quản trị viên
-├─ nginx.conf
-├─ docker-compose.yaml
-└─ README.md
+├── server/
+│   ├── config/               # Database connection and Google verification
+│   ├── Middleware/           # Authentication, authorization, and errors
+│   ├── Models/               # Mongoose schemas
+│   ├── Routes/               # Express API routes
+│   ├── data/                 # Demo seed inputs
+│   ├── utils/                # JWT and PayPal helpers
+│   ├── DataImport.js         # Demo data initialization
+│   └── server.js             # API entry point
+├── Frontend/
+│   ├── customer/             # Customer storefront
+│   └── admin/                # Admin dashboard
+├── docs/                     # Architecture, API, business rules, and testing
+├── images/                   # Demo product images
+├── docker-compose.yaml
+├── nginx.conf
+└── README.md
 ```
 
 ---
 
-## Kiến trúc hệ thống
+## System Architecture
 
 ```text
-[ Customer React App ] ----\
-                            \
-[ Admin React App ] ---------> [ Nginx ] --> [ Express API ] --> [ MongoDB ]
-                              (optional gateway)
+Customer React (:3000) → Nginx ┐
+                              ├→ Express API (:5000) → MongoDB replica set
+Admin React    (:4000) → Nginx ┘
 ```
 
-Luồng chính:
-- Frontend gọi API qua `/api/*`.
-- Backend xử lý route/controller + middleware JWT.
-- MongoDB lưu users/products/categories/orders.
-- Admin có thêm quyền quản trị tài nguyên hệ thống.
+Each frontend uses same-origin `/api` requests by default. In Docker, Nginx proxies them to `backend:5000`. In local development, the Create React App proxy points to `127.0.0.1:5000`. Cart and wishlist state are stored in the browser. The API owns orders, payment status, and inventory.
+
+See [Architecture](docs/ARCHITECTURE.md) and [Business Rules](docs/BUSINESS_LOGIC.md) for more detail.
 
 ---
 
-## Yêu cầu môi trường
+## Run the Demo with Docker Compose
 
-- Node.js LTS (khuyến nghị 16+ hoặc 18+)
-- npm
-- MongoDB (nếu chạy local không dùng Docker Compose)
-- Docker Desktop (nếu chạy bằng Docker Compose)
+Start Docker Desktop with Linux containers enabled. From the repository root, run:
+
+```powershell
+docker compose up -d --build --wait
+docker compose ps
+```
+
+| Service | Address | Demo account |
+| --- | --- | --- |
+| Customer | [localhost:3000](http://localhost:3000/) | `user@example.com` |
+| Admin | [localhost:4000](http://localhost:4000/) | `admin@example.com` |
+| API | [localhost:5000/api/products](http://localhost:5000/api/products) | Public catalog |
+| MongoDB | Internal Docker network | Database `ecommerce_demo`, replica set `demo` |
+
+Both local demo accounts use password `123456`. Startup seeds missing demo accounts, categories, and products.
+
+### Try the Purchase Flow
+
+1. Sign in to Customer, add an in-stock phone to the cart, enter a shipping address, and place the order.
+2. Open the order and select **Simulate payment**. This records payment and updates demo inventory without charging a payment method.
+3. Sign in to Admin, open the paid order, and mark it as delivered.
+
+### Add Demo History for Forecasts
+
+Once the Docker demo is running, use PowerShell from the repository root:
+
+```powershell
+Get-Content -Raw docs/codex-harness/seed-forecast-demo.js | docker compose exec -T mongo mongosh --quiet --norc ecommerce_demo --file /dev/stdin
+```
+
+The [forecast seed script](docs/codex-harness/seed-forecast-demo.js) adds synthetic orders across 12 completed weeks in the local demo database. It skips orders already seeded and leaves inventory unchanged. These orders appear in the demo order list and contribute to dashboard totals. Refresh Admin after seeding.
+
+### Rebuild or Stop the Demo
+
+```powershell
+# Rebuild only the frontend you changed
+docker compose up -d --no-deps --build customer
+docker compose up -d --no-deps --build admin
+
+# Stop the demo and retain its data
+docker compose down
+```
+
+Nginx serves the built frontend, so React source changes require rebuilding the corresponding image. The `demo-db` volume persists across restarts. Adding `-v` to `docker compose down` removes that volume and its data.
 
 ---
 
-## Cấu hình môi trường
+## Environment Configuration
 
-### 1) Backend `.env`
+### 1. Backend
 
-Tạo file `server/.env`:
+For host-based development, add `server/.env`. The example assumes a local MongoDB replica set named `demo` is already initialized:
 
-```env
-MONGO_URL=mongodb://localhost:27017/ecommerce
-JWT_SECRET=your_strong_secret
-PAYPAL_CLIENT_ID=your_paypal_client_id
-CLOUD_NAME=your_cloudinary_cloud_name
-CLOUD_API_KEY=your_cloudinary_api_key
-CLOUD_API_SECRET=your_cloudinary_api_secret
+```dotenv
+MONGO_URL=mongodb://127.0.0.1:27017/ecommerce_demo?replicaSet=demo&directConnection=true
+DEMO_MODE=true
 PORT=5000
 ```
 
-> Lưu ý bảo mật: không commit secret thật lên GitHub.
+- Demo mode requires the `ecommerce_demo` database. It generates a JWT signing key at startup if `JWT_SECRET` is absent. To retain demo sessions across Docker restarts, supply `DEMO_JWT_SECRET` through the Compose environment.
+- Outside demo mode, set `JWT_SECRET` and configure `PAYPAL_ENV`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_MERCHANT_ID` to enable PayPal. Use `sandbox` for integration testing.
+- Set `CLOUD_NAME`, `CLOUD_API_KEY`, and `CLOUD_API_SECRET` to enable product image uploads. The Docker demo serves its sample product images locally.
 
-### 2) Frontend Admin `.env` (tùy chọn)
+### 2. Frontend
 
-Trong code hiện có file `Frontend/admin/.env`:
+Set `REACT_APP_API_URL` in the relevant app only when the API uses a separate origin. For example, use `http://localhost:5000` without a trailing `/api` path. CRA reads frontend variables at build time, so rebuild when they change.
 
-```env
-REACT_APP_API_URL=http://localhost
-```
+### 3. Google Sign-In
 
-Bạn có thể chỉnh lại theo domain API thật nếu cần.
+Set `GOOGLE_CLIENT_ID` in the backend and `REACT_APP_GOOGLE_CLIENT_ID` in Customer to the same OAuth client ID. Register the Customer origin in the Google client settings.
 
-### 3) Google OAuth (tùy chọn)
-
-Hiện thông tin Google OAuth đang hard-code trong `server/config/PassPort.js`.  
-Trước khi deploy thật, nên chuyển sang biến môi trường:
-- `GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_SECRET`
-- `GOOGLE_CALLBACK_URL`
+Keep secrets in the backend environment and out of Git. The included Compose configuration is intended for the local demo. Configure backend variables in the deployment environment and frontend variables during the build when enabling integrations elsewhere.
 
 ---
 
-## Chạy dự án (Local Development)
+## Local Development
 
-### Bước 1: Cài dependencies
+Install Node.js 22 and npm. Run a MongoDB replica set reachable from the host and configure `server/.env` as above. The MongoDB service in the included Compose file is available only on its Docker network. Keep ports 3000, 4000, and 5000 free before starting the host processes.
 
-```bash
-cd server
-npm install
+Open three PowerShell terminals at the repository root and run one block in each:
 
-cd ../Frontend/customer
-npm install
+### 1. Backend
 
-cd ../admin
-npm install
-```
-
-### Bước 2: Chạy backend
-
-```bash
-cd server
+```powershell
+Set-Location server
+npm ci
 npm start
 ```
 
-Backend chạy tại: `http://localhost:5000`
+### 2. Customer
 
-### Bước 3: Chạy frontend customer
-
-```bash
-cd Frontend/customer
+```powershell
+Set-Location Frontend/customer
+npm ci
+$env:PORT = "3000"
 npm start
 ```
 
-Customer app chạy tại: `http://localhost:3000`
+### 3. Admin
 
-### Bước 4: Chạy frontend admin
-
-```bash
-cd Frontend/admin
+```powershell
+Set-Location Frontend/admin
+npm ci
+$env:PORT = "4000"
 npm start
 ```
 
-Admin app chạy tại: `http://localhost:4000`
-
 ---
 
-## Chạy bằng Docker Compose
+## Main API Endpoints
 
-Từ thư mục gốc project:
-
-```bash
-docker compose -f docker-compose.yaml up -d --build
-```
-
-Sau khi chạy:
-- Customer: `http://localhost:3000`
-- Admin: `http://localhost:4000`
-- Backend API: `http://localhost:5000/api`
-- Nginx gateway: `http://localhost`
-
-Dừng hệ thống:
-
-```bash
-docker compose -f docker-compose.yaml down
-```
-
----
-
-## Seed dữ liệu mẫu
-
-Backend có API import dữ liệu trong `server/DataImport.js`:
-
-- `POST /api/import/user`
-- `POST /api/import/products`
-
-### Tài khoản test (sau khi import users)
-- `admin@example.com` (admin)
-- `user@example.com` (customer)
-
-Mật khẩu mặc định: `123456`
-
----
-
-## API chính
-
-Base URL: `/api`
+All paths below are relative to `/api`. Protected endpoints use `Authorization: Bearer <token>`.
 
 ### Users
-- `POST /users/login`
-- `POST /users` (register)
-- `GET /users/profile` (protect)
-- `PUT /users/profile` (protect)
-- `GET /users` (admin)
-- `GET /users/google`
-- `GET /users/google/callback`
 
-### Products
-- `GET /products`
-- `GET /products/all` (admin)
-- `GET /products/:id`
-- `POST /products/:id/review` (protect)
-- `POST /products` (admin)
-- `PUT /products/:id` (admin)
-- `DELETE /products/:id` (admin)
+- `POST /users` and `POST /users/login` — Registration and sign-in.
+- `GET /users/profile` and `PUT /users/profile` — Read or edit the signed-in account.
+- `GET /users` — List users as an administrator.
+- `POST /users/google/callback` — Verify a Google credential when configured.
 
-### Categories
-- `GET /categories`
-- `GET /categories/all` (admin)
-- `GET /categories/:id` (admin)
-- `POST /categories` (admin)
-- `PUT /categories/:id` (admin)
-- `DELETE /categories/:id` (admin)
+### Products and Categories
+
+- `GET /products`, `GET /products/:id`, and `GET /categories` — Public catalog.
+- `POST /products/:id/review` — Review a product while signed in.
+- Admin routes support product and category CRUD under `/products` and `/categories`.
 
 ### Orders
-- `POST /orders` (protect)
-- `GET /orders` (protect)
-- `GET /orders/all` (admin)
-- `GET /orders/:id` (protect)
-- `PUT /orders/:id/pay` (protect)
-- `PUT /orders/:id/delivered` (protect)
 
-### Upload / Config
-- `POST /upload` (admin)
-- `POST /upload/destroy` (admin)
-- `GET /config/paypal`
+- `POST /orders` and `GET /orders` — Create an order and list your orders.
+- `GET /orders/:id` and `PUT /orders/:id/pay` — Read or pay an order as its owner or an administrator.
+- `GET /orders/all` and `PUT /orders/:id/delivered` — List all orders and record delivery as an administrator.
+
+### Community, Support, and Integrations
+
+- `/community` — Public discussions, member replies, and admin moderation.
+- `/support` — Private tickets, replies, and admin status updates.
+- `POST /upload` and `POST /upload/destroy` — Manage product images as an administrator.
+- `GET /config/paypal` — Read payment configuration exposed to the storefront.
+
+See [HTTP API Contracts](docs/API_CONTRACTS.md) and [Community and Support](docs/COMMUNITY_SUPPORT.md) for roles, request details, and response behavior.
 
 ---
 
-## Scripts hữu ích
+## Useful Scripts and Verification
 
-### Backend (`server/package.json`)
-- `npm start`: chạy server với nodemon
-- `npm run server`: alias của `npm start`
+- **Backend** — `npm start` or `npm run server` starts nodemon. The backend `npm test` script is a placeholder.
+- **Customer and Admin** — Run `npm start`, `npm run build`, or `npm test -- --watchAll=false` from the relevant frontend directory. Use the test command when matching tests are present.
 
-### Frontend Customer (`Frontend/customer/package.json`)
-- `npm start`: chạy dev server
-- `npm run build`: build production
-- `npm test`: chạy test
+From the root, with the Docker demo running:
 
-### Frontend Admin (`Frontend/admin/package.json`)
-- `npm start`: chạy dev server ở port 4000
-- `npm run build`: build production
-- `npm test`: chạy test
+```powershell
+docker compose config --quiet
+node docs/codex-harness/check-demo.mjs
+```
+
+The smoke check verifies the API, frontend bundles, and API proxy without placing orders. Use the [testing guide](docs/TESTING.md) for interactive and stateful checks. Project-specific Codex guidance is in the [Harness guide](docs/codex-harness/README.md).
+
+### Troubleshooting
+
+- **Docker daemon is unavailable** — Start Docker Desktop and use a terminal that can access its Linux engine.
+- **A port is in use** — Check for another process or container using port 3000, 4000, or 5000.
+- **The API fails to start** — Run `docker compose logs --tail 80 mongo backend` and inspect the service health in `docker compose ps`.
+- **Local payments fail at the database step** — Confirm MongoDB is a replica set with a writable primary.
+- **Admin has no forecast** — Seed the demo history and reload Overview. The model uses completed weeks.
 
 ---
 
 ## Roadmap
 
-- [ ] Viết tài liệu API đầy đủ bằng Swagger/OpenAPI.
-- [ ] Thêm test tự động cho backend routes và frontend flows.
-- [ ] Chuẩn hóa cấu hình môi trường cho OAuth/Cloudinary (không hard-code).
-- [ ] Bổ sung CI/CD (lint, test, build, deploy).
-- [ ] Tăng cường bảo mật và logging cho production.
-- [ ] Ảnh demo.
+- [ ] Publish an OpenAPI specification.
+- [ ] Expand automated coverage for backend routes and purchase flows.
+- [ ] Add CI for lint, tests, and builds.
+- [ ] Add production deployment documentation and structured logging.

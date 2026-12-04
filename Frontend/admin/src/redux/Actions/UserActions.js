@@ -30,7 +30,7 @@ export const login = (email, password) => async (dispatch) => {
     };
 
     const { data } = await axios.post(
-      `${process.env.REACT_APP_API_URL}/api/users/login`,
+      `${process.env.REACT_APP_API_URL || ""}/api/users/login`,
       { email, password },
       config
     );
@@ -85,7 +85,7 @@ export const listUser = () => async (dispatch, getState) => {
       headers: { Authorization: `Bearer ${userInfo.token}` },
     };
 
-    const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/users`, config);
+    const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/users`, config);
 
     dispatch({ type: USER_LIST_SUCCESS, payload: data });
   } catch (error) {

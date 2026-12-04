@@ -1,0 +1,18 @@
+.help-desk-grid { display: grid; grid-template-columns: minmax(250px, 1fr) minmax(0, 1.55fr); gap: 16px; align-items: start; }
+.help-desk-panel { padding: clamp(12px, 2vw, 20px); min-width: 0; overflow-wrap: anywhere; }
+.help-desk-panel h2 { font-size: 1.25rem; font-weight: 700; }
+.help-desk-panel label { display: grid; gap: 6px; font-weight: 600; }
+.help-desk-refresh { margin-block: 10px; align-self: start; }
+.help-desk-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-block: 6px 12px; }
+.help-desk-list, .help-desk-messages { list-style: none; padding: 0; margin: 0 0 10px; }
+.help-desk-list button { display: grid; gap: 5px; width: 100%; min-height: 44px; padding: 11px; border: 0; border-top: 1px solid var(--phone-border); background: #fff; color: var(--phone-ink); text-align: left; overflow-wrap: anywhere; }
+.help-desk-list button[aria-pressed=true] { background: var(--phone-info-bg); }
+.help-desk-list span, .help-desk-message time { font-size: .82rem; color: var(--phone-muted); }
+.help-desk-message { padding: 12px; margin: 10px 0; border: 1px solid var(--phone-border); border-radius: 6px; }
+.help-desk-message time { display: block; }
+.help-desk-message p { white-space: pre-wrap; margin: 6px 0 0; }
+.help-desk-form { display: grid; gap: 10px; margin-bottom: 12px; }
+.help-desk-form button { justify-self: start; }
+@media (max-width: 950px) {
+  .help-desk-grid { grid-template-columns: minmax(0, 1fr); }
+}

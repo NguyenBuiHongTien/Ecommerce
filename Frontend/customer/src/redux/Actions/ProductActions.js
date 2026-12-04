@@ -18,7 +18,7 @@ export const listProduct =
   async (dispatch) => {
     try {
       dispatch({ type: PRODUCT_LIST_REQUEST });
-      const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/products`);
+      const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/products`);
       dispatch({ type: PRODUCT_LIST_SUCCESS, payload: data });
     } catch (error) {
       dispatch({
@@ -35,7 +35,7 @@ export const listProduct =
 export const listProductDetails = (id) => async (dispatch) => {
   try {
     dispatch({ type: PRODUCT_DETAIL_REQUEST });
-    const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/products/${id}`);
+    const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/products/${id}`);
     dispatch({ type: PRODUCT_DETAIL_SUCCESS, payload: data });
   } catch (error) {
     dispatch({
@@ -65,7 +65,7 @@ export const createProductReview =
         },
       };
 
-      await axios.post(`${process.env.REACT_APP_API_URL}/api/products/${productId}/review`, review, config);
+      await axios.post(`${process.env.REACT_APP_API_URL || ""}/api/products/${productId}/review`, review, config);
 
       dispatch({ type: PRODUCT_CREATE_REVIEW_SUCCESS });
     } catch (error) {

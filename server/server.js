@@ -1,73 +1,52 @@
+import "dotenv/config";
+import { randomBytes } from "node:crypto";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
-import path from "path";
 import fileUpload from "express-fileupload";
-import passport from "passport";
 import connectDatabase from "./config/MongoDb.js";
-import ImportData from "./DataImport.js";
+import { demoImages, seedDemoData } from "./DataImport.js";
 import { errorHandler, notFound } from "./Middleware/Errors.js";
 import categoryRouter from "./Routes/CategoryRoutes.js";
 import orderRouter from "./Routes/OrderRoutes.js";
 import productRouter from "./Routes/ProductRoutes.js";
 import uploadRouter from "./Routes/UploadRoutes.js";
 import userRouter from "./Routes/UserRoutes.js";
-import session from "express-session";
-import url from "url";
+import { communityRouter, supportRouter } from "./Routes/HelpCenterRoutes.js";
+import { paypalClientId } from "./utils/paypal.js";
 
-// Khởi tạo dotenv và kết nối MongoDB
-dotenv.config();
-connectDatabase();
+const demoMode = process.env.DEMO_MODE === "true";
+if (demoMode && !process.env.JWT_SECRET) {
+    process.env.JWT_SECRET = randomBytes(32).toString("hex");
+}
+if (!process.env.JWT_SECRET || !process.env.MONGO_URL) {
+    throw new Error("Set MONGO_URL and JWT_SECRET before starting the server");
+}
+const database = await connectDatabase();
+if (demoMode) {
+    if (database.connection.name !== "ecommerce_demo") {
+        throw new Error("Demo mode requires the dedicated ecommerce_demo database");
+    }
+    await seedDemoData();
+}
 
 const app = express();
-
-// Middleware
 app.use(express.json());
 app.use(cors());
-app.use(
-  fileUpload({
-    useTempFiles: true,
-  })
-);
+app.use(fileUpload({ useTempFiles: true }));
 
-// Cấu hình session và Passport
-app.use(session({ secret: "secretKey", resave: false, saveUninitialized: true }));
-app.use(passport.initialize());
-app.use(passport.session());
-
-// Static files for customer and admin
-const __filename = url.fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-app.use('/customer', express.static(path.join(__dirname, 'customer/build')));
-app.use('/admin', express.static(path.join(__dirname, 'admin/build')));
-app.get('/customer/*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'customer/build', 'index.html'));
-});
-app.get('/admin/*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'admin/build', 'index.html'));
-});
-
-// API routes
-app.use("/api/import", ImportData);
+if (demoMode) app.use("/api/demo-images", express.static(demoImages));
 app.use("/api/categories", categoryRouter);
 app.use("/api/products", productRouter);
-app.use("/api/users", userRouter); // Đảm bảo đã include userRouter
+app.use("/api/users", userRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/upload", uploadRouter);
+app.use("/api/community", communityRouter);
+app.use("/api/support", supportRouter);
 app.get("/api/config/paypal", (req, res) => {
-    res.send(process.env.PAYPAL_CLIENT_ID);
+    res.json({ demoMode, clientId: paypalClientId() });
 });
-
-// ERROR HANDLING
 app.use(notFound);
 app.use(errorHandler);
 
-app.get('*', (req, res) => {
-    res.status(404).send('Page not found');
-});
-
-const PORT = process.env.PORT || 1000;
-app.listen(PORT, () =>
-    console.log(`Server is running on http://localhost:${PORT}`)
-);
+const port = process.env.PORT || 5000;
+app.listen(port, () => console.log(`Server is running on port ${port}`));

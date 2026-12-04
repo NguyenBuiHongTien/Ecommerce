@@ -1,57 +1,49 @@
-import React, { useState } from "react";
+import axios from "axios";
+import CheckoutFrame from "../components/CheckoutFrame";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Redirect } from "react-router-dom";
 import { savePaymentMethod } from "../redux/Actions/CartActions";
-import Header from "./../components/Header";
+
 
 const PaymentScreen = ({ history }) => {
-  window.scrollTo(0, 0);
-
-  const cart = useSelector((state) => state.cart);
-  const { shippingAddress } = cart;
-
-  if (!shippingAddress) {
-    history.push("/shipping");
-  }
-
-  const [paymentMethod, setPaymentMethod] = useState("Paypal");
-
+  const { shippingAddress } = useSelector((state) => state.cart);
+  const [method, setMethod] = useState(null);
+  const [error, setError] = useState("");
   const dispatch = useDispatch();
 
-  const submitHandler = (e) => {
-    e.preventDefault();
-    dispatch(savePaymentMethod(paymentMethod));
+  useEffect(() => {
+    const controller = new AbortController();
+    axios.get(`${process.env.REACT_APP_API_URL || ""}/api/config/paypal`, { signal: controller.signal })
+      .then(({ data }) => {
+        if (data.demoMode) setMethod("Demo");
+        else if (data.clientId) setMethod("Paypal");
+        else setError("Payment is currently unavailable.");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Could not load payment settings.");
+      });
+    return () => controller.abort();
+  }, []);
+
+  if (!shippingAddress?.address) return <Redirect to="/shipping" />;
+
+  const submitHandler = (event) => {
+    event.preventDefault();
+    if (!method) return;
+    dispatch(savePaymentMethod(method));
     history.push("/placeorder");
   };
-  return (
-    <>
-      <Header />
-      <div className="container d-flex justify-content-center align-items-center login-center">
-        <form
-          className="Login2 col-md-8 col-lg-4 col-11"
-          onSubmit={submitHandler}
-        >
-          <h6>SELECT PAYMENT METHOD</h6>
-          <div className="payment-container">
-            <div className="radio-container">
-              <input
-                className="form-check-input"
-                type="radio"
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-              />
-              <label className="form-check-label">PayPal or Credit Card</label>
-            </div>
-          </div>
 
-          <button type="submit">
-            <Link to="/placeorder" className="text-white">
-              Continue
-            </Link>
-          </button>
-        </form>
-      </div>
-    </>
+  return (
+    <CheckoutFrame current={2} title="Payment method" description="Review the payment option available for this order.">
+      <form className="Login2" onSubmit={submitHandler}>
+          {error && <p role="alert" className="alert alert-danger">{error}</p>}
+          {!method && !error && <p role="status">Loading payment options…</p>}
+          {method && <p className="shop-method">{method === "Demo" ? "Demo payment (no charge)" : "PayPal"}</p>}
+          <button type="submit" disabled={!method}>Continue</button>
+      </form>
+    </CheckoutFrame>
   );
 };
 

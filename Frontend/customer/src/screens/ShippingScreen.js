@@ -1,6 +1,7 @@
+import CheckoutFrame from "../components/CheckoutFrame";
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import Header from "../components/Header";
+
 import { saveShippingAddress } from "./../redux/Actions/CartActions";
 
 const ShippingScreen = ({ history }) => {
@@ -9,10 +10,10 @@ const ShippingScreen = ({ history }) => {
   const cart = useSelector((state) => state.cart);
   const { shippingAddress } = cart;
 
-  const [address, setAddress] = useState(shippingAddress.address);
-  const [city, setCity] = useState(shippingAddress.city);
-  const [postalCode, setPostalCode] = useState(shippingAddress.postalCode);
-  const [country, setCountry] = useState(shippingAddress.country);
+  const [address, setAddress] = useState(shippingAddress.address || "");
+  const [city, setCity] = useState(shippingAddress.city || "");
+  const [postalCode, setPostalCode] = useState(shippingAddress.postalCode || "");
+  const [country, setCountry] = useState(shippingAddress.country || "");
 
   const dispatch = useDispatch();
 
@@ -22,46 +23,54 @@ const ShippingScreen = ({ history }) => {
     history.push("/payment");
   };
   return (
-    <>
-      <Header />
-      <div className="container d-flex justify-content-center align-items-center login-center">
-        <form
-          className="Login col-md-8 col-lg-4 col-11"
+    <CheckoutFrame current={1} title="Delivery address" description="Tell us where to deliver your order.">
+      <form
+          className="Login"
           onSubmit={submitHandler}
         >
-          <h6>DELIVERY ADDRESS</h6>
-          <input
+          <label className="shop-field" htmlFor="shipping-0">
+            <span>Street address</span>
+            <input id="shipping-0"
             type="text"
-            placeholder="Enter address"
+            autoComplete="street-address"
             value={address}
             required
             onChange={(e) => setAddress(e.target.value)}
           />
-          <input
+          </label>
+          <label className="shop-field" htmlFor="shipping-1">
+            <span>City</span>
+            <input id="shipping-1"
             type="text"
-            placeholder="Enter city"
+            autoComplete="address-level2"
             value={city}
             required
             onChange={(e) => setCity(e.target.value)}
           />
-          <input
+          </label>
+          <label className="shop-field" htmlFor="shipping-2">
+            <span>Postal code</span>
+            <input id="shipping-2"
             type="text"
-            placeholder="Enter postal code"
+            autoComplete="postal-code"
             value={postalCode}
             required
             onChange={(e) => setPostalCode(e.target.value)}
           />
-          <input
+          </label>
+          <label className="shop-field" htmlFor="shipping-3">
+            <span>Country</span>
+            <input id="shipping-3"
             type="text"
-            placeholder="Enter country"
+            autoComplete="country-name"
             value={country}
             required
             onChange={(e) => setCountry(e.target.value)}
           />
+          </label>
           <button type="submit">Continue</button>
-        </form>
-      </div>
-    </>
+      </form>
+    </CheckoutFrame>
   );
 };
 

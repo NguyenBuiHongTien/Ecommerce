@@ -7,10 +7,12 @@ import PrivateRouter from "./PrivateRouter";
 import { listOrders } from "./redux/Actions/OrderActions";
 import { lisProducts } from "./redux/Actions/ProductActions";
 import "./responsive.css";
+import "./Modern.css";
 import AddProduct from "./screens/AddProduct";
 import CategoryEditScreen from "./screens/CategoriesEditScreen";
 import CategoriesScreen from "./screens/CategoriesScreen";
 import HomeScreen from "./screens/HomeScreen";
+import HelpDesk from "./screens/HelpDesk";
 import Login from "./screens/LoginScreen";
 import NotFound from "./screens/NotFound";
 import OrderDetailScreen from "./screens/OrderDetailScreen";
@@ -43,6 +45,7 @@ function App() {
           <PrivateRouter path="/order/:id" component={OrderDetailScreen} />
           <PrivateRouter path="/addproduct" component={AddProduct} />
           <PrivateRouter path="/users" component={UsersScreen} />
+          <PrivateRouter path="/help-desk" component={HelpDesk} />
           <PrivateRouter
             path="/product/:id/edit"
             component={ProductEditScreen}

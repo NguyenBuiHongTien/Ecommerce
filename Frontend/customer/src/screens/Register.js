@@ -31,40 +31,47 @@ const Register = ({ location, history }) => {
   return (
     <>
       <Header />
-      <div className="container d-flex flex-column justify-content-center align-items-center login-center">
-        {error && <Message variant="alert-danger">{error}</Message>}
+      <main id="shop-main" tabIndex={-1} className="store-wrap store-register">
+        <div className="store-register-art"><img src="/images/store-hub.jpg" alt="" /><span className="store-kicker">PhoneShop · Member space</span></div><div className="store-form-panel">{error && <Message variant="alert-danger">{error}</Message>}
         {loading && <Loading />}
         <form
-          className="Login col-md-8 col-lg-4 col-11"
+          className="Login store-register-form"
           onSubmit={submitHandler}
         >
-          <input
+          <h1>Create an account</h1>
+          <label className="shop-field" htmlFor="register-0">
+            <span>Username</span>
+            <input id="register-0" autoComplete="name"
             type="text"
-            placeholder="Username"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <input
+          </label>
+          <label className="shop-field" htmlFor="register-1">
+            <span>Email</span>
+            <input id="register-1" autoComplete="email"
             type="email"
-            placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <input
+          </label>
+          <label className="shop-field" htmlFor="register-2">
+            <span>Password</span>
+            <input id="register-2" autoComplete="new-password"
             type="password"
-            placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          </label>
 
-          <button type="submit">Register</button>
+          <button type="submit" disabled={loading}>Register</button>
           <p>
             <Link to={redirect ? `/login?redirect=${redirect}` : "/login"}>
-              I Have Account <strong>Login</strong>
+              Already have an account? <strong>Sign in</strong>
             </Link>
           </p>
-        </form>
-      </div>
+        </form></div>
+      </main>
     </>
   );
 };

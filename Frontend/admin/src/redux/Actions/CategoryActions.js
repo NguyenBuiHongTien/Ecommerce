@@ -28,7 +28,7 @@ export const lisCategories = () => async (dispatch, getState) => {
     const config = {
       headers: { Authorization: `Bearer ${userInfo.token}` },
     };
-    const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/categories/all`, config);
+    const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/categories/all`, config);
     dispatch({ type: CATEGORY_LIST_SUCCESS, payload: data });
   } catch (error) {
     const message =
@@ -60,7 +60,7 @@ export const createCategory =
         headers: { Authorization: `Bearer ${userInfo.token}` },
       };
       const { data } = await axios.post(
-        `${process.env.REACT_APP_API_URL}/api/categories/`,
+        `${process.env.REACT_APP_API_URL || ""}/api/categories/`,
         { name, description },
         config
       );
@@ -95,7 +95,7 @@ export const deleteCategory = (id) => async (dispatch, getState) => {
     const config = {
       headers: { Authorization: `Bearer ${userInfo.token}` },
     };
-    await axios.delete(`${process.env.REACT_APP_API_URL}/api/categories/${id}`, config);
+    await axios.delete(`${process.env.REACT_APP_API_URL || ""}/api/categories/${id}`, config);
 
     dispatch({ type: CATEGORY_DELETE_SUCCESS });
   } catch (error) {
@@ -120,7 +120,7 @@ export const deleteCategory = (id) => async (dispatch, getState) => {
 export const editCategory = (id) => async (dispatch) => {
   try {
     dispatch({ type: CATEGORY_EDIT_REQUEST });
-    const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/categories/${id}`);
+    const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/categories/${id}`);
     dispatch({ type: CATEGORY_EDIT_SUCCESS, payload: data });
   } catch (error) {
     const message =
@@ -149,7 +149,7 @@ export const updateCategory = (category) => async (dispatch, getState) => {
       headers: { Authorization: `Bearer ${userInfo.token}` },
     };
     const { data } = await axios.put(
-      `${process.env.REACT_APP_API_URL}/api/categories/${category._id}`,
+      `${process.env.REACT_APP_API_URL || ""}/api/categories/${category._id}`,
       category,
       config
     );

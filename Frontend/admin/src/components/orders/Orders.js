@@ -25,10 +25,10 @@ const Orders = (props) => {
           sortOrders.map((order) => (
             <tr key={order._id}>
               <td>
-                <b>{order.user.name}</b>
+                <b>{order.user?.name || "Deleted account"}</b>
               </td>
-              <td>{order.user.email}</td>
-              <td>{order.totalPrice}</td>
+              <td>{order.user?.email || "—"}</td>
+              <td>${Number(order.totalPrice).toFixed(2)}</td>
               <td>
                 {order.isPaid ? (
                   <span className="badge rounded-pill alert-success">
@@ -49,7 +49,7 @@ const Orders = (props) => {
                 )}
               </td>
               <td className="d-flex justify-content-end align-item-center">
-                <Link to={`/order/${order._id}`} className="text-success">
+                <Link to={`/order/${order._id}`} className="text-success" aria-label="View order">
                   <i className="fas fa-eye"></i>
                 </Link>
               </td>
@@ -59,7 +59,7 @@ const Orders = (props) => {
           <tr>
             <th colSpan={10}>
               <div className="d-flex justify-content-center col-12">
-                <div className="alert alert-warning">No Orders</div>
+                <div className="alert alert-warning">No matching orders</div>
               </div>
             </th>
           </tr>

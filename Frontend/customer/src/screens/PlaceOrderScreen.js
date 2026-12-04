@@ -1,8 +1,10 @@
+import CheckoutSteps from "../components/CheckoutSteps";
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { createOrder } from "../redux/Actions/OrderActions";
 import { ORDER_CREATE_RESET } from "../redux/Constants/OrderConstants";
+import StoreIntro from "../components/StoreIntro";
 import Header from "./../components/Header";
 import Message from "./../components/LoadingError/Error";
 
@@ -14,35 +16,15 @@ const PlaceOrderScreen = ({ history }) => {
   const userLogin = useSelector((state) => state.userLogin);
   const { userInfo } = userLogin;
 
-  // Calculate Price
-  const addDecimals = (num) => {
-    return (Math.round(num * 100) / 100).toFixed(2);
-  };
-
-  cart.itemsPrice = addDecimals(
-    cart.cartItems.reduce((acc, item) => acc + item.price * item.qty, 0)
+  const subtotal = cart.cartItems.reduce(
+    (sum, item) => sum + Math.round(item.price * 100) * item.qty, 0
   );
-
-  cart.shippingPrice = addDecimals(
-    cart.itemsPrice > 100
-      ? cart.itemsPrice > 200
-        ? cart.itemsPrice > 300
-          ? 0
-          : 5
-        : 10
-      : 15
-  );
-
-  cart.taxPrice = addDecimals(Number((0.1 * cart.itemsPrice).toFixed(2)));
-
-  cart.totalPrice = (
-    Number(cart.itemsPrice) +
-    Number(cart.shippingPrice) +
-    Number(cart.taxPrice)
-  ).toFixed(2);
+  const shipping = subtotal <= 10000 ? 1500 : subtotal <= 20000 ? 1000 : subtotal <= 30000 ? 500 : 0;
+  const tax = Math.round(subtotal / 10);
+  const formatPrice = (cents) => (cents / 100).toFixed(2);
 
   const orderCreate = useSelector((state) => state.orderCreate);
-  const { order, success, error } = orderCreate;
+  const { order, success, error, loading } = orderCreate;
 
   useEffect(() => {
     if (success) {
@@ -54,13 +36,8 @@ const PlaceOrderScreen = ({ history }) => {
   const placeOrderHandler = (e) => {
     dispatch(
       createOrder({
-        orderItems: cart.cartItems,
+        orderItems: cart.cartItems.map(({ product, qty }) => ({ product, qty: Number(qty) })),
         shippingAddress: cart.shippingAddress,
-        paymentMethod: cart.paymentMethod,
-        itemsPrice: cart.itemsPrice,
-        shippingPrice: cart.shippingPrice,
-        taxPrice: cart.taxPrice,
-        totalPrice: cart.totalPrice,
       })
     );
   };
@@ -68,7 +45,9 @@ const PlaceOrderScreen = ({ history }) => {
   return (
     <>
       <Header />
-      <div className="container">
+      <CheckoutSteps current={3} />
+      <main id="shop-main" tabIndex={-1} className="store-wrap shop-content store-order">
+        <StoreIntro label="Your order" title="Review your order" />
         <div className="row  order-detail">
           <div className="col-lg-4 col-sm-4 mb-lg-4 mb-5 mb-sm-0">
             <div className="row ">
@@ -155,38 +134,39 @@ const PlaceOrderScreen = ({ history }) => {
             )}
           </div>
           {/* total */}
-          <div className="col-lg-3 d-flex align-items-end flex-column mt-5 subtotal-order">
-            <table className="table table-bordered">
+          <div className="col-lg-3 d-flex align-items-end flex-column mt-5 subtotal-order shop-review-summary">
+            <h2 className="shop-section-title">Order summary</h2>
+            <table className="table" aria-label="Order costs">
               <tbody>
                 <tr>
                   <td>
                     <strong>Products</strong>
                   </td>
-                  <td>${cart.itemsPrice}</td>
+                  <td>${formatPrice(subtotal)}</td>
                 </tr>
                 <tr>
                   <td>
                     <strong>Shipping</strong>
                   </td>
-                  <td>${cart.shippingPrice}</td>
+                  <td>${formatPrice(shipping)}</td>
                 </tr>
                 <tr>
                   <td>
                     <strong>Tax</strong>
                   </td>
-                  <td>${cart.taxPrice}</td>
+                  <td>${formatPrice(tax)}</td>
                 </tr>
                 <tr>
                   <td>
                     <strong>Total</strong>
                   </td>
-                  <td>${cart.totalPrice}</td>
+                  <td>${formatPrice(subtotal + shipping + tax)}</td>
                 </tr>
               </tbody>
             </table>
             {cart.cartItems.length === 0 ? null : (
-              <button type="submit" onClick={placeOrderHandler}>
-                PLACE ORDER
+              <button type="button" className="shop-button" disabled={loading} onClick={placeOrderHandler}>
+                {loading ? "Placing order?" : "Place order"}
               </button>
             )}
             {error && (
@@ -196,7 +176,7 @@ const PlaceOrderScreen = ({ history }) => {
             )}
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 };

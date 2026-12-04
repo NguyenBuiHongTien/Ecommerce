@@ -1,0 +1,39 @@
+.admin-week-bars, .admin-status-bars {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.admin-week-bars {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+}
+.admin-week-bars li {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: .73rem;
+  overflow-wrap: anywhere;
+}
+.admin-week-track, .admin-status-track {
+  display: flex;
+  background: var(--phone-workspace, #e9eef6);
+}
+.admin-week-track { height: 110px; align-items: end; justify-content: center; }
+.admin-week-track > span { width: 75%; background: #3455ad; }
+.admin-week-track .is-forecast {
+  background: repeating-linear-gradient(135deg, #68449d 0 4px, #ece2f8 4px 7px);
+  outline: 1px dashed #68449d;
+  outline-offset: -1px;
+}
+.admin-status-bars li + li { margin-top: 12px; }
+.admin-status-bars li div, .admin-analytics-values dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.admin-status-track { height: 8px; margin-top: 4px; }
+.admin-status-track > span { background: #3455ad; }
+.admin-analytics-values { margin-top: 10px; }
+.admin-analytics-values summary { cursor: pointer; min-height: 32px; }
+.admin-analytics-values dd { margin: 0; }

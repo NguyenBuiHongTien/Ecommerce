@@ -8,7 +8,7 @@ const ProductEditScreen = ({ match }) => {
   return (
     <>
       <Sidebar />
-      <main className="main-wrap">
+      <main id="admin-main" tabIndex={-1} className="main-wrap">
         <Header />
         <EditProductMain productId={productId} />
       </main>

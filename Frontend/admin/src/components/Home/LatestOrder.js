@@ -7,13 +7,12 @@ import moment from "moment";
 const LatestOrder = (props) => {
   const { loading, error, orders } = props;
   return (
-    <div className="card-body">
-      <h5 className="card-title">New orders</h5>
+    <div>
       {loading ? (
         <Loading />
       ) : error ? (
         <Message variant="alert-danger">{error}</Message>
-      ) : (
+      ) : orders.length === 0 ? <p>No orders yet.</p> : (
         <div className="table-responsive">
           <table className="table">
             <tbody>
@@ -37,7 +36,7 @@ const LatestOrder = (props) => {
                   </td>
                   <td>{moment(order.createdAt).calendar()}</td>
                   <td className="d-flex justify-content-end align-item-center">
-                    <Link to={`/order/${order._id}`} className="text-success">
+                    <Link to={`/order/${order._id}`} className="text-success" aria-label="View order">
                       <i className="fas fa-eye"></i>
                     </Link>
                   </td>
