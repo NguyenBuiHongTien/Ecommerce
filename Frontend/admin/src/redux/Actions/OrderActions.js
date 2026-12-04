@@ -25,7 +25,7 @@ export const listOrders = () => async (dispatch, getState) => {
       headers: { Authorization: `Bearer ${userInfo.token}` },
     };
 
-    const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/orders/all`, config);
+    const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/orders/all`, config);
 
     dispatch({ type: ORDER_LIST_SUCCESS, payload: data });
   } catch (error) {
@@ -58,7 +58,7 @@ export const getOrderDetails = (id) => async (dispatch, getState) => {
       },
     };
 
-    const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/orders/${id}`, config);
+    const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/orders/${id}`, config);
 
     dispatch({ type: ORDER_DETAILS_SUCCESS, payload: data });
   } catch (error) {
@@ -92,7 +92,7 @@ export const deliveredOrder = (order) => async (dispatch, getState) => {
     };
 
     const { data } = await axios.put(
-      `${process.env.REACT_APP_API_URL}/api/orders/${order._id}/delivered`,
+      `${process.env.REACT_APP_API_URL || ""}/api/orders/${order._id}/delivered`,
       {},
       config
     );

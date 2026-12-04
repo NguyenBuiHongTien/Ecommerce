@@ -3,27 +3,37 @@ import asyncHandler from "express-async-handler";
 import { protect, admin } from "../Middleware/AuthMiddleware.js";
 import User from "../Models/UserModel.js";
 import generateToken from "../utils/generateToken.js";
-import passport from "passport";
+import { randomBytes } from "node:crypto";
+import { verifyGoogleCredential } from "../config/PassPort.js";
 
 const userRouter = express.Router();
 
-// Google login route
-userRouter.get("/google", passport.authenticate("google", { scope: ["profile", "email"] }));
+userRouter.post("/google/callback", asyncHandler(async (req, res) => {
+    const claims = await verifyGoogleCredential(req.body.token);
+    if (!claims) {
+        res.status(401);
+        throw new Error("Invalid Google credential");
+    }
 
-// Google callback route
-userRouter.get(
-  "/google/callback",
-  passport.authenticate("google", { failureRedirect: "/" }),
-  (req, res) => {
+    let user = await User.findOne({ googleSubject: claims.sub });
+    if (!user) {
+        const email = claims.email.toLowerCase();
+        if (await User.exists({ email })) {
+            res.status(409);
+            throw new Error("Sign in with the existing account password");
+        }
+        user = await User.create({
+            name: claims.name || email,
+            email,
+            googleSubject: claims.sub,
+            password: randomBytes(32).toString("hex"),
+        });
+    }
     res.json({
-      _id: req.user._id,
-      name: req.user.name,
-      email: req.user.email,
-      isAdmin: req.user.isAdmin,
-      token: generateToken(req.user._id),
+        _id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin,
+        token: generateToken(user.id),
     });
-  }
-);
+}));
 
 // Login
 userRouter.post(
@@ -140,7 +150,7 @@ userRouter.get(
     protect,
     admin,
     asyncHandler(async (req, res) => {
-        const users = await User.find({});
+        const users = await User.find({}).select("-password -googleSubject");
         res.json(users);
     })
 );

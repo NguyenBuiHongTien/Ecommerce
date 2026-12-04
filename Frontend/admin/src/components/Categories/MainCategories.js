@@ -20,7 +20,7 @@ const MainCategories = () => {
   return (
     <section className="content-main">
       <div className="content-header">
-        <h2 className="content-title">Category</h2>
+        <h1 className="content-title">Category</h1>
       </div>
       <div className="card shadow-sm">
         <div className="card-body">

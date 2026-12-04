@@ -31,7 +31,7 @@ export const lisProducts = () => async (dispatch, getState) => {
       headers: { Authorization: `Bearer ${userInfo.token}` },
     };
 
-    const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/products/all`, config);
+    const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/products/all`, config);
 
     dispatch({ type: PRODUCT_LIST_SUCCESS, payload: data });
   } catch (error) {
@@ -65,7 +65,7 @@ export const deleteProduct = (id) => async (dispatch, getState) => {
       headers: { Authorization: `Bearer ${userInfo.token}` },
     };
 
-    await axios.delete(`${process.env.REACT_APP_API_URL}/api/products/${id}`, config);
+    await axios.delete(`${process.env.REACT_APP_API_URL || ""}/api/products/${id}`, config);
 
     dispatch({ type: PRODUCT_DELETE_SUCCESS });
   } catch (error) {
@@ -102,7 +102,7 @@ export const createProduct =
       };
 
       const { data } = await axios.post(
-        `${process.env.REACT_APP_API_URL}/api/products/`,
+        `${process.env.REACT_APP_API_URL || ""}/api/products/`,
         { name, price, countInStock, description, category, image },
         config
       );
@@ -130,7 +130,7 @@ export const createProduct =
 export const editProduct = (id) => async (dispatch) => {
   try {
     dispatch({ type: PRODUCT_EDIT_REQUEST });
-    const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/products/${id}`);
+    const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/products/${id}`);
     dispatch({ type: PRODUCT_EDIT_SUCCESS, payload: data });
   } catch (error) {
     const message =
@@ -162,7 +162,7 @@ export const updateProduct = (product) => async (dispatch, getState) => {
     };
 
     const { data } = await axios.put(
-      `${process.env.REACT_APP_API_URL}/api/products/${product._id}`,
+      `${process.env.REACT_APP_API_URL || ""}/api/products/${product._id}`,
       product,
       config
     );

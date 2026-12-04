@@ -20,7 +20,7 @@ export const uploadImage = (image) => async (dispatch, getState) => {
     const config = {
       headers: { Authorization: `Bearer ${userInfo.token}` },
     };
-    const { data } = await axios.post(`${process.env.REACT_APP_API_URL}/api/upload`, image, config);
+    const { data } = await axios.post(`${process.env.REACT_APP_API_URL || ""}/api/upload`, image, config);
     dispatch({ type: UPLOAD_IMAGE_SUCCESS, payload: data });
   } catch (error) {
     const message =
@@ -54,7 +54,7 @@ export const deleteUploadImage = (image) => async (dispatch, getState) => {
     };
 
     await axios.post(
-      `${process.env.REACT_APP_API_URL}/api/upload/destroy`,
+      `${process.env.REACT_APP_API_URL || ""}/api/upload/destroy`,
       { public_id: image.public_id },
       config
     );

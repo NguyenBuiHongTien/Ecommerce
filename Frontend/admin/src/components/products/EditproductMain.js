@@ -146,7 +146,7 @@ const EditProductMain = (props) => {
             <Link to="/products" className="btn btn-danger text-white">
               Go to products
             </Link>
-            <h2 className="content-title">Update Product</h2>
+            <h1 className="content-title">Update Product</h1>
             <div>
               <button type="submit" className="btn btn-primary">
                 Publish now
@@ -231,7 +231,7 @@ const EditProductMain = (props) => {
                             name="category"
                             className="form-select"
                             required
-                            value={category}
+                            value={categories.find((item) => item.name === category)?._id || category}
                             onChange={(e) => setCategory(e.target.value)}
                           >
                             <option value="">Select a category</option>

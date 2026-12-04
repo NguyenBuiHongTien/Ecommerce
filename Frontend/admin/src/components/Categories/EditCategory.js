@@ -68,7 +68,7 @@ const EditCategory = (props) => {
       <Toast />
       <section className="content-main">
         <div className="content-header">
-          <h2 className="content-title">Update Category</h2>
+          <h1 className="content-title">Update Category</h1>
           <div>
             <Link to="/category" className="btn btn-primary">
               Create category

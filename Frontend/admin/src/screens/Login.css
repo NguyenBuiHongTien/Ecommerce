@@ -1,0 +1,169 @@
+.ops-gate {
+  --ops-background: #100e1b;
+  --ops-surface: #1b1729;
+  --ops-text: #f5efff;
+  --ops-muted: #c6b9d9;
+  --ops-accent: #e3c7ff;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 24px 14px;
+  overflow: hidden;
+  background: var(--ops-background);
+  color: var(--ops-text);
+  font-family: var(--phone-font);
+}
+
+.ops-grid {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(#b48ed226 1px, transparent 1px),
+    linear-gradient(90deg, #b48ed226 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+}
+
+.ops-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: #d9b0ff;
+  box-shadow: 0 0 18px #9d69d8;
+  animation: ops-scan 2600ms ease-out 1 both;
+}
+
+@keyframes ops-scan {
+  0% { top: 2%; opacity: 0; }
+  20%, 60% { opacity: .75; }
+  100% { top: 98%; opacity: 0; }
+}
+
+.ops-console {
+  width: min(100%, 670px);
+  border: 1px solid #796690;
+  background: var(--ops-surface);
+  box-shadow: 0 20px 64px #08061199;
+  animation: ops-appear 420ms ease-out both;
+}
+
+@keyframes ops-appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ops-console-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  padding: 13px clamp(14px, 4vw, 28px);
+  border-bottom: 1px solid #796690;
+  background: #242036;
+  color: var(--ops-muted);
+  font: 600 .8rem/1.4 Consolas, "Courier New", monospace;
+}
+
+.ops-brand { color: var(--ops-text); }
+.ops-brand span { color: var(--ops-accent); }
+.ops-console-body { padding: clamp(20px, 6vw, 46px); }
+.ops-art {
+  height: clamp(105px, 24vw, 185px);
+  overflow: hidden;
+  border-top: 1px solid #796690;
+  background: #151123;
+}
+.ops-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 47%;
+}
+.ops-heading h1 {
+  margin: 0;
+  color: var(--ops-text);
+  font: 700 clamp(1.8rem, 1.45rem + 1.4vw, 3rem)/1.03 var(--phone-font);
+  letter-spacing: -.055em;
+}
+.ops-heading p { color: var(--ops-muted); margin: 11px 0 25px; }
+.ops-form { display: grid; gap: 13px; }
+.ops-field {
+  display: grid;
+  grid-template-columns: minmax(94px, 1fr) minmax(0, 3fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.ops-field label { font: 600 .85rem/1.35 Consolas, "Courier New", monospace; color: var(--ops-muted); }
+.ops-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 9px 12px;
+  border: 1px solid #8a75a8;
+  border-radius: 2px;
+  background: #110e1c;
+  color: var(--ops-text);
+}
+
+.ops-password { position: relative; }
+.ops-password input { padding-inline-end: 66px; }
+.ops-password button {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  min-width: 56px;
+  min-height: 44px;
+  border: 0;
+  background: #21192d;
+  color: var(--ops-accent);
+  font-size: .83rem;
+  font-weight: 700;
+}
+
+.ops-action {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #5e4c73;
+  padding-top: 14px;
+  margin-top: 5px;
+}
+
+.ops-enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 49px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--ops-accent);
+  color: #21122f;
+  font-weight: 800;
+  transition: background-color 150ms ease;
+}
+
+.ops-enter span { font: 700 1rem Consolas, "Courier New", monospace; }
+.ops-enter:hover:not(:disabled) { background: #f1e0ff; }
+.ops-enter:disabled { cursor: wait; background: #c0a4da; }
+.ops-gate :is(input, button):focus-visible { outline: 2px solid var(--ops-accent); outline-offset: 3px; }
+.ops-error { margin: 0; padding: 9px; border-left: 3px solid #ffa7b9; background: #3e1c2f; color: #ffdce6; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  .ops-field { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .ops-enter { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-grid::after, .ops-console { animation: none; }
+  .ops-grid::after { display: none; }
+  .ops-enter { transition: none; }
+}

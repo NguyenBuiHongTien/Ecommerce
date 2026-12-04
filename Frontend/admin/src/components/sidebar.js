@@ -1,96 +1,33 @@
 import React from "react";
 import { Link, NavLink } from "react-router-dom";
 
-const Sidebar = () => {
+const groups = [
+  ["Workspace", [["/", "Overview", "fa-th-large"]]],
+  ["Catalog", [["/products", "Products", "fa-mobile-alt"], ["/category", "Categories", "fa-tags"]]],
+  ["Operations", [["/orders", "Orders", "fa-shopping-bag"], ["/users", "Customers", "fa-users"], ["/help-desk", "Help desk", "fa-life-ring"]]],
+];
+
+export default function Sidebar() {
   return (
-    <div>
-      <aside className="navbar-aside" id="offcanvas_aside">
-        <div className="aside-top">
-          <Link to="/" className="brand-wrap">
-            <img
-              src="/images/phonelogo.jpg"
-              style={{ height: "46" }}
-              className="logo"
-              alt="Ecommerce dashboard template"
-            />
-          </Link>
-          <div>
-            <button className="btn btn-icon btn-aside-minimize">
-              <i className="text-muted fas fa-stream"></i>
-            </button>
+    <aside className="navbar-aside admin-sidebar">
+      <a className="phone-skip-link" href="#admin-main">Skip to content</a>
+      <Link to="/" className="admin-brand">
+        <span><i className="fas fa-mobile-alt" aria-hidden="true" /></span>
+        PhoneShop<small>Admin</small>
+      </Link>
+      <nav aria-label="Admin navigation">
+        {groups.map(([group, links]) => (
+          <div key={group} className="admin-nav-group">
+            <p>{group}</p>
+            {links.map(([path, label, icon]) => (
+              <NavLink key={path} to={path} exact={path === "/"} activeClassName="active">
+                <i className={`fas ${icon}`} aria-hidden="true" /> {label}
+              </NavLink>
+            ))}
           </div>
-        </div>
-
-        <nav>
-          <ul className="menu-aside">
-            <li className="menu-item">
-              <NavLink
-                activeClassName="active"
-                className="menu-link"
-                to="/"
-                exact={true}
-              >
-                <i className="icon fas fa-home"></i>
-                <span className="text">Dashboard</span>
-              </NavLink>
-            </li>
-            <li className="menu-item">
-              <NavLink
-                activeClassName="active"
-                className="menu-link"
-                to="/products"
-              >
-                <i className="icon fas fa-shopping-bag"></i>
-                <span className="text">Products</span>
-              </NavLink>
-            </li>
-            <li className="menu-item">
-              <NavLink
-                activeClassName="active"
-                className="menu-link"
-                to="/addproduct"
-              >
-                <i className="icon fas fa-cart-plus"></i>
-                <span className="text">Add product</span>
-              </NavLink>
-            </li>
-            <li className="menu-item">
-              <NavLink
-                activeClassName="active"
-                className="menu-link"
-                to="/category"
-              >
-                <i className="icon fas fa-list"></i>
-                <span className="text">Categories</span>
-              </NavLink>
-            </li>
-            <li className="menu-item">
-              <NavLink
-                activeClassName="active"
-                className="menu-link"
-                to="/orders"
-              >
-                <i className="icon fas fa-bags-shopping"></i>
-                <span className="text">Orders</span>
-              </NavLink>
-            </li>
-            <li className="menu-item">
-              <NavLink
-                activeClassName="active"
-                className="menu-link"
-                to="/users"
-              >
-                <i className="icon fas fa-user"></i>
-                <span className="text">Users</span>
-              </NavLink>
-            </li>
-          </ul>
-          <br />
-          <br />
-        </nav>
-      </aside>
-    </div>
+        ))}
+      </nav>
+      <Link className="admin-new-product" to="/addproduct"><span aria-hidden="true">+</span> New product</Link>
+    </aside>
   );
-};
-
-export default Sidebar;
+}

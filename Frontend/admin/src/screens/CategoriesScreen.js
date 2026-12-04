@@ -7,7 +7,7 @@ const CategoriesScreen = () => {
   return (
     <>
       <Sidebar />
-      <main className="main-wrap">
+      <main id="admin-main" tabIndex={-1} className="main-wrap">
         <Header />
         <MainCategories />
       </main>

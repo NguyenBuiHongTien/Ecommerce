@@ -1,0 +1,4 @@
+# Activate as .codex/config.toml in the trusted Ecommerce project.
+# The active session supplies model, sandbox, approval, and network policy.
+[agents]
+max_concurrent_threads_per_session = 2

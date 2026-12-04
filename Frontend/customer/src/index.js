@@ -1,19 +1,19 @@
 import React from "react";
 import ReactDOM from "react-dom";
 import { Provider } from "react-redux";
-import store from "./redux/store";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-
+import store from "./redux/store";
 import App from "./App";
 
-// Thêm Google OAuth Client ID của bạn vào đây
-const clientId = "YOUR_GOOGLE_CLIENT_ID";
+const clientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
 ReactDOM.render(
   <Provider store={store}>
-    <GoogleOAuthProvider clientId={clientId}>
-      <App />
-    </GoogleOAuthProvider>
+    {clientId ? (
+      <GoogleOAuthProvider clientId={clientId}>
+        <App />
+      </GoogleOAuthProvider>
+    ) : <App />}
   </Provider>,
   document.getElementById("root")
 );

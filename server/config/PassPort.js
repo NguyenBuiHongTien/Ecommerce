@@ -1,38 +1,31 @@
-import passport from "passport";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import User from "../Models/UserModel.js";
-import generateToken from "../utils/generateToken.js";
+import { createPublicKey } from "node:crypto";
+import jwt from "jsonwebtoken";
 
+export async function verifyGoogleCredential(credential) {
+    const audience = process.env.GOOGLE_CLIENT_ID;
+    if (!audience) throw Object.assign(new Error("Google login is disabled"), { status: 503 });
+    const header = typeof credential === "string" ? jwt.decode(credential, { complete: true })?.header : null;
+    if (header?.alg !== "RS256" || !header.kid) return null;
 
-passport.use(
-  new GoogleStrategy(
-    {
-      clientID: "YOUR_GOOGLE_CLIENT_ID", // Thay thế bằng client ID của bạn
-      clientSecret: "YOUR_GOOGLE_CLIENT_SECRET", // Thay thế bằng client secret của bạn
-      callbackURL: "http://localhost:5000/api/users/google/callback", // URL callback sau khi đăng nhập thành công
-    },
-    async (token, tokenSecret, profile, done) => {
-      try {
-        const existingUser = await User.findOne({ email: profile.emails[0].value });
+    const response = await fetch("https://www.googleapis.com/oauth2/v3/certs", {
+        signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw Object.assign(new Error("Google sign-in is unavailable"), { status: 502 });
+    const { keys } = await response.json();
+    const key = keys.find(({ kid }) => kid === header.kid);
+    if (!key) return null;
 
-        if (existingUser) {
-          return done(null, existingUser);
-        }
-
-        const newUser = await User.create({
-          name: profile.displayName,
-          email: profile.emails[0].value,
-          password: "", 
+    try {
+        const claims = jwt.verify(credential, createPublicKey({ key, format: "jwk" }), {
+            algorithms: ["RS256"],
+            audience,
+            issuer: ["https://accounts.google.com", "accounts.google.com"],
         });
-
-        return done(null, newUser);
-      } catch (err) {
-        return done(err, false);
-      }
+        if (claims.exp && claims.sub && claims.email_verified === true && typeof claims.email === "string") {
+            return claims;
+        }
+    } catch {
+        return null;
     }
-  )
-);
-
-// Serialize and Deserialize user for session handling
-passport.serializeUser((user, done) => done(null, user.id));
-passport.deserializeUser((id, done) => User.findById(id).then(user => done(null, user)));
+    return null;
+}

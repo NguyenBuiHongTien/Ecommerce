@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useHistory, useLocation } from "react-router-dom";
 import { lisCategories } from "../../redux/Actions/CategoryActions";
 import { lisProducts } from "../../redux/Actions/ProductActions";
 import Message from "../LoadingError/Error";
@@ -9,6 +9,9 @@ import Product from "./Product";
 
 const MainProducts = () => {
   const dispatch = useDispatch();
+  const history = useHistory();
+  const { search } = useLocation();
+  const stock = new URLSearchParams(search).get("stock") || "";
 
   const productList = useSelector((state) => state.productList);
   const { loading, error, products } = productList;
@@ -39,13 +42,9 @@ const MainProducts = () => {
 
   // Search product
   const searchProducts = products?.filter((product) => {
-    if (searchProduct === "") {
-      return product;
-    } else if (
-      product.name.toLowerCase().includes(searchProduct.toLowerCase())
-    ) {
-      return product;
-    }
+    const matchesStock = stock === "low" ? product.countInStock <= 5 :
+      stock === "sold-out" ? product.countInStock === 0 : true;
+    return matchesStock && product.name.toLowerCase().includes(searchProduct.trim().toLowerCase());
   });
 
   // Filter by category
@@ -58,12 +57,13 @@ const MainProducts = () => {
     if (!selectedCategory) {
       return searchProducts;
     }
-    return searchProducts?.filter(
-      (product) => product.category === selectedCategory
+    const category = categories.find(({ _id }) => _id === selectedCategory);
+    return searchProducts?.filter((product) =>
+      product.category === selectedCategory || (category && product.category === category.name)
     );
   };
 
-  const filterList = useMemo(getFilterList, [selectedCategory, searchProducts]);
+  const filterList = getFilterList();
 
   // Sort
   const handleSortChange = (e) => {
@@ -88,12 +88,12 @@ const MainProducts = () => {
     }
   };
 
-  const sortList = useMemo(getSortList, [selectedSort, filterList]);
+  const sortList = getSortList() || [];
 
   return (
     <section className="content-main">
       <div className="content-header">
-        <h2 className="content-title">Products</h2>
+        <h1 className="content-title">Products</h1>
         <div>
           <Link to="/addproduct" className="btn btn-primary">
             Create new
@@ -107,7 +107,8 @@ const MainProducts = () => {
             <div className="col-lg-4 col-md-6 me-auto ">
               <input
                 type="search"
-                placeholder="Search..."
+                placeholder="Search products"
+                aria-label="Search products"
                 className="form-control p-2"
                 onChange={(e) => setSearchProduct(e.target.value)}
               />
@@ -120,6 +121,7 @@ const MainProducts = () => {
               ) : (
                 <select
                   name="category"
+                  aria-label="Filter by category"
                   className="form-select"
                   onChange={handleCategoryChange}
                 >
@@ -134,7 +136,8 @@ const MainProducts = () => {
             </div>
             <div className="col-lg-2 col-6 col-md-3">
               <select
-                name="category"
+                name="sort"
+                aria-label="Sort products"
                 className="form-select"
                 onChange={handleSortChange}
               >
@@ -146,6 +149,16 @@ const MainProducts = () => {
                 ))}
               </select>
             </div>
+          </div>
+          <div className="pb-3 admin-inventory-filter">
+            <label htmlFor="inventory-filter">Inventory</label>
+            <select id="inventory-filter" className="form-select" value={stock} onChange={(event) =>
+              history.replace(event.target.value ? "/products?stock=" + event.target.value : "/products")
+            }>
+              <option value="">All stock levels</option>
+              <option value="low">Low stock (5 or fewer)</option>
+              <option value="sold-out">Sold out</option>
+            </select>
           </div>
         </header>
 
@@ -170,7 +183,7 @@ const MainProducts = () => {
               ) : (
                 <div className="d-flex justify-content-center col-12">
                   <div className="alert alert-warning">
-                    No product, please create new.
+                    No products match these filters.
                   </div>
                 </div>
               )}

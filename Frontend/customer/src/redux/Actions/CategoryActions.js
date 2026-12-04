@@ -9,7 +9,7 @@ import axios from "axios";
 export const lisCategories = () => async (dispatch) => {
   try {
     dispatch({ type: CATEGORY_LIST_REQUEST });
-    const { data } = await axios.get(`${process.env.REACT_APP_API_URL}/api/categories`);
+    const { data } = await axios.get(`${process.env.REACT_APP_API_URL || ""}/api/categories`);
     dispatch({ type: CATEGORY_LIST_SUCCESS, payload: data });
   } catch (error) {
     dispatch({

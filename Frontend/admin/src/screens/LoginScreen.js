@@ -1,75 +1,73 @@
-import React from "react";
-import { useEffect } from "react";
-import { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Toast from "../components/LoadingError/Toast";
 import { login } from "../redux/Actions/UserActions";
-import Message from "./../components/LoadingError/Error";
-import Loading from "./../components/LoadingError/Loading";
+import "./Login.css";
 
-const Login = ({ history, location }) => {
-  window.scroll(0, 0);
-
+export default function Login({ history }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const dispatch = useDispatch();
-  const redirect = location.search ? location.search.split("=")[1] : "/";
+  const { error, loading, userInfo } = useSelector((state) => state.userLogin);
 
-  const userLogin = useSelector((state) => state.userLogin);
-  const { error, loading, userInfo } = userLogin;
-
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   useEffect(() => {
-    if (userInfo) {
-      history.push("/");
-    }
-  }, [userInfo, history, redirect]);
+    if (userInfo) history.push("/");
+  }, [userInfo, history]);
 
-  const submitHandler = (e) => {
-    e.preventDefault();
-    dispatch(login(email, password));
-  };
+  function submitHandler(event) {
+    event.preventDefault();
+    if (!loading) dispatch(login(email, password));
+  }
+
   return (
     <>
       <Toast />
-      <div
-        className="card shadow mx-auto"
-        style={{ maxWidth: "380px", marginTop: "100px" }}
-      >
-        <div className="card-body">
-          {error && <Message variant="alert-danger">{error}</Message>}
-          {loading && <Loading />}
-          <h4 className="card-title mb-4 text-center">Sign in</h4>
-          <form onSubmit={submitHandler}>
-            <div className="mb-3">
-              <input
-                className="form-control"
-                placeholder="Email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+      <main className="ops-gate">
+        <div className="ops-grid" aria-hidden="true" />
+        <section className="ops-console" aria-labelledby="ops-title">
+          <header className="ops-console-bar">
+            <span className="ops-brand"><span aria-hidden="true">▰</span> PhoneShop</span>
+            <span>Administration</span>
+          </header>
+          <div className="ops-console-body">
+            <div className="ops-heading">
+              <h1 id="ops-title">Admin access</h1>
+              <p>Sign in with your administrator account to open the dashboard.</p>
             </div>
-            <div className="mb-3">
-              <input
-                className="form-control"
-                placeholder="Password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-
-            <div className="mb-4">
-              <button type="submit" className="btn btn-primary w-100">
-                Login
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
+            <form className="ops-form" onSubmit={submitHandler} aria-busy={loading || undefined}>
+              <div className="ops-field">
+                <label htmlFor="ops-email">Admin email</label>
+                <input id="ops-email" type="email" autoComplete="username" required
+                  value={email} onChange={(event) => setEmail(event.target.value)} />
+              </div>
+              <div className="ops-field">
+                <label htmlFor="ops-password">Password</label>
+                <div className="ops-password">
+                  <input id="ops-password" type={passwordVisible ? "text" : "password"}
+                    autoComplete="current-password" required value={password}
+                    onChange={(event) => setPassword(event.target.value)} />
+                  <button type="button" aria-label={passwordVisible ? "Hide password" : "Show password"}
+                    onClick={() => setPasswordVisible((visible) => !visible)}>
+                    {passwordVisible ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
+              {error && <p className="ops-error" role="alert">{error}</p>}
+              <div className="ops-action">
+                <button className="ops-enter" type="submit" disabled={loading}>
+                  <span aria-hidden="true">›_</span>{loading ? "Signing in…" : "Open admin dashboard"}
+                </button>
+              </div>
+              <span className="visually-hidden" role="status">{loading ? "Signing in…" : ""}</span>
+            </form>
+          </div>
+          <div className="ops-art" aria-hidden="true">
+            <img src="/images/login-operations.jpg" alt="" width="1320" height="880" decoding="async" />
+          </div>
+        </section>
+      </main>
     </>
   );
-};
-
-export default Login;
+}

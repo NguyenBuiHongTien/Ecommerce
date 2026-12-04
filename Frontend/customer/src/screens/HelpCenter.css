@@ -1,0 +1,74 @@
+.help-page { padding-block: clamp(18px, 4vw, 48px); }
+.help-hero { margin-bottom: 20px; padding: clamp(24px, 6vw, 64px); background: #121827; color: #fff; border-radius: 10px; }
+.help-hero h1 { margin: 0 0 12px; font-size: clamp(2rem, 1.65rem + 2vw, 3.65rem); font-weight: 700; letter-spacing: -.05em; }
+.help-hero p { max-width: 57ch; color: #d5ddec; }
+.help-hero .shop-button { background: #fff; color: #142349; }
+.help-hero .shop-button:focus-visible { outline-color: #b8c8ff; }
+.help-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+.help-grid > :only-child { grid-column: 1 / -1; }
+.help-card { min-width: 0; padding: clamp(15px, 3vw, 24px); background: #fff; border: 1px solid var(--phone-border); border-radius: 8px; }
+.help-card h2 { font-size: 1.2rem; font-weight: 700; }
+.help-card p { color: var(--phone-secondary); }
+.help-guides { margin-bottom: 20px; }
+.help-guides details { padding: 11px 0; border-top: 1px solid var(--phone-border); }
+.help-guides summary { min-height: 32px; cursor: pointer; font-weight: 700; }
+.help-guides details p { margin-bottom: 6px; }
+.help-form, .help-form label, .help-filters label { display: grid; gap: 7px; }
+.help-form { gap: 14px; }
+.help-form label, .help-filters label { font-weight: 600; }
+.help-form :is(input, select, textarea), .help-filters :is(input, select) { min-width: 0; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--phone-control); border-radius: 6px; color: var(--phone-ink); background: #fff; font-weight: 400; }
+.help-form textarea { resize: vertical; }
+.help-form .shop-button { justify-self: start; }
+.help-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }
+.help-filters > label { flex: 1 1 135px; }
+.help-list, .help-messages { padding: 0; margin: 0 0 14px; list-style: none; }
+.help-list li { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-block: 12px; border-top: 1px solid var(--phone-border); }
+.help-list li > div { min-width: 0; overflow-wrap: anywhere; }
+.help-list-main { flex: 1 1 0; }
+.help-article-thumb { flex: 0 0 76px; border-radius: 6px; overflow: hidden; background: var(--phone-workspace); }
+.help-article-thumb img { display: block; width: 100%; height: 64px; object-fit: cover; }
+.help-editorial { margin-bottom: 26px; padding-bottom: 10px; border-bottom: 1px solid var(--phone-border); }
+.help-article-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; color: var(--phone-muted); font-size: .85rem; }
+.help-article-meta time { margin: 0; }
+.help-article-cover { position: relative; overflow: hidden; aspect-ratio: 16 / 7; margin-bottom: 18px; border-radius: 8px; background: var(--phone-workspace); }
+.help-article-cover img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.help-article-lead { max-width: 68ch; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.13rem; line-height: 1.6; }
+.help-article-section { margin-block: 20px; max-width: 68ch; }
+.help-article-section p { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.7; }
+.help-discussion-title { margin: 0 0 12px; }
+.help-list-title { color: var(--phone-ink); font-weight: 700; }
+.help-list p, .help-thread time { margin: 3px 0 0; font-size: .83rem; color: var(--phone-muted); }
+.help-status { padding: 3px 8px; border-radius: 4px; background: var(--phone-info-bg); color: var(--phone-info); font-size: .8rem; font-weight: 700; text-align: center; }
+.help-status-resolved { background: var(--phone-success-bg); color: var(--phone-success); }
+.help-status-locked, .help-status-awaiting_customer { background: var(--phone-warning-bg); color: var(--phone-warning); }
+.help-pager { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.help-pager button { min-height: 44px; padding: 4px 9px; border: 1px solid var(--phone-control); border-radius: 6px; background: #fff; color: var(--phone-ink); }
+.help-pager button:disabled { opacity: .55; }
+.help-error, .help-notice { margin: 12px 0; padding: 12px; background: var(--phone-info-bg); border-radius: 6px; }
+.help-card .help-error { background: var(--phone-error-bg); color: var(--phone-error); }
+.help-thread { max-width: 880px; margin-inline: auto; }
+.help-thread-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 16px 0; }
+.help-thread-heading h1 { margin: 0; font-size: clamp(1.65rem, 1.25rem + 1.1vw, 2.5rem); overflow-wrap: anywhere; }
+.help-message { padding: 14px; margin: 10px 0; border: 1px solid var(--phone-border); border-radius: 6px; }
+.help-message-staff { background: var(--phone-info-bg); }
+.help-message h2 { margin: 0; font-size: 1rem; }
+.help-message small { margin-inline-start: 8px; color: var(--phone-info); }
+.help-message p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.help-crosslink { margin-top: 18px; }
+#new-ticket, #new-discussion, #help-sign-in { scroll-margin-top: 152px; }
+.shop-nav { gap: clamp(9px, 1.5vw, 22px); }
+@media (max-width: 950px) {
+  .shop-header-row { flex-wrap: wrap; padding-block: 8px; }
+  .shop-nav { order: 3; flex: 1 1 auto; }
+  .shop-search { order: 4; flex: 1 1 150px; }
+  .shop-actions { margin-left: auto; }
+}
+@media (max-width: 700px) {
+  .help-list li { flex-wrap: wrap; }
+  .help-list-main { flex-basis: calc(100% - 86px); }
+  .help-grid { grid-template-columns: minmax(0, 1fr); }
+  .shop-nav { flex-basis: 100%; justify-content: space-between; }
+  .shop-nav a { flex: 1; text-align: center; padding-block: 7px; }
+  .shop-search { flex-basis: 100%; }
+  #shop-main, #new-ticket, #new-discussion, #help-sign-in { scroll-margin-top: 172px; }
+}

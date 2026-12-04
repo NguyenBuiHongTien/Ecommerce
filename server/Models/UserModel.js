@@ -16,6 +16,7 @@ const userSchema = mongoose.Schema(
             type: String,
             required: true,
         },
+        googleSubject: { type: String, unique: true, sparse: true },
         isAdmin: {
             type: Boolean,
             required: true,
